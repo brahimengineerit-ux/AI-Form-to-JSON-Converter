@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Form to JSON Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #8892b0;
+            font-size: 1.1rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #8892b0;
+        }
+
+        .tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #00d9ff22, #00ff8822);
+            border-color: #00d9ff;
+            color: #fff;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: #00d9ff;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        textarea::placeholder {
+            color: #5a6a8a;
+        }
+
+        .schema-builder {
+            margin-top: 16px;
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 120px 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        input, select {
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #00d9ff;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        select option {
+            background: #1a1a2e;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #00ff88);
+            color: #1a1a2e;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 217, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-danger {
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            padding: 8px 12px;
+        }
+
+        .btn-danger:hover {
+            background: rgba(255, 71, 87, 0.3);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .output-area {
+            min-height: 200px;
+            position: relative;
+        }
+
+        .output-area pre {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .status.error {
+            display: block;
+            background: rgba(255, 71, 87, 0.2);
+            border: 1px solid #ff4757;
+            color: #ff4757;
+        }
+
+        .status.success {
+            display: block;
+            background: rgba(0, 255, 136, 0.2);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .examples {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .examples h3 {
+            font-size: 0.9rem;
+            color: #8892b0;
+            margin-bottom: 10px;
+        }
+
+        .example-btns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .example-btn {
+            padding: 8px 14px;
+            font-size: 12px;
+            background: rgba(0, 217, 255, 0.1);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            color: #00d9ff;
+        }
+
+        .example-btn:hover {
+            background: rgba(0, 217, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 AI Form to JSON Converter</h1>
+            <p class="subtitle">Convert free-text into structured JSON using AI</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="quick">Quick Convert</button>
+            <button class="tab" data-tab="advanced">Advanced (JSON Schema)</button>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>📝 Input</h2>
+                
+                <label style="color: #8892b0; font-size: 14px; margin-bottom: 8px; display: block;">Your Text</label>
+                <textarea id="inputText" placeholder="Enter your free-text here...&#10;&#10;Example: My name is John Doe, I'm 30 years old and I live in New York. You can reach me at john@email.com"></textarea>
+
+                <!-- Quick Convert Fields -->
+                <div id="quickMode" class="schema-builder">
+                    <label style="color: #8892b0; font-size: 14px; margin: 16px 0 8px; display: block;">Fields to Extract</label>
+                    <div id="fieldsList">
+                        <div class="field-row">
+                            <input type="text" placeholder="Field name" class="field-name">
+                            <select class="field-type">
+                                <option value="string">String</option>
+                                <option value="integer">Integer</option>
+                                <option value="number">Number</option>
+                                <option value="boolean">Boolean</option>
+                                <option value="array">Array</option>
+                            </select>
+                            <input type="text" placeholder="Description (optional)" class="field-desc">
+                            <button class="btn btn-danger remove-field">✕</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" id="addField" style="margin-top: 10px;">+ Add Field</button>
+                </div>
+
+                <!-- Advanced JSON Schema -->
+                <div id="advancedMode" class="hidden" style="margin-top: 16px;">
+                    <label style="color: #8892b0; font-size: 14px; margin-bottom: 8px; display: block;">JSON Schema</label>
+                    <textarea id="schemaInput" placeholder='{"type": "object", "properties": {...}}'></textarea>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" id="convertBtn">⚡ Convert</button>
+                    <button class="btn btn-secondary" id="clearBtn">Clear</button>
+                </div>
+
+                <div class="examples">
+                    <h3>Try an example:</h3>
+                    <div class="example-btns">
+                        <button class="btn example-btn" data-example="contact">Contact Info</button>
+                        <button class="btn example-btn" data-example="order">Order Details</button>
+                        <button class="btn example-btn" data-example="job">Job Application</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>📤 Output</h2>
+                
+                <div id="status" class="status"></div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Converting with AI...</p>
+                </div>
+
+                <div class="output-area" id="outputArea">
+                    <button class="btn btn-secondary copy-btn" id="copyBtn">📋 Copy</button>
+                    <pre id="output">// Your JSON output will appear here</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const mode = tab.dataset.tab;
+                document.getElementById('quickMode').classList.toggle('hidden', mode !== 'quick');
+                document.getElementById('advancedMode').classList.toggle('hidden', mode !== 'advanced');
+            });
+        });
+
+        // Add field
+        document.getElementById('addField').addEventListener('click', () => {
+            const fieldRow = document.createElement('div');
+            fieldRow.className = 'field-row';
+            fieldRow.innerHTML = `
+                <input type="text" placeholder="Field name" class="field-name">
+                <select class="field-type">
+                    <option value="string">String</option>
+                    <option value="integer">Integer</option>
+                    <option value="number">Number</option>
+                    <option value="boolean">Boolean</option>
+                    <option value="array">Array</option>
+                </select>
+                <input type="text" placeholder="Description (optional)" class="field-desc">
+                <button class="btn btn-danger remove-field">✕</button>
+            `;
+            document.getElementById('fieldsList').appendChild(fieldRow);
+        });
+
+        // Remove field
+        document.getElementById('fieldsList').addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-field')) {
+                const rows = document.querySelectorAll('.field-row');
+                if (rows.length > 1) {
+                    e.target.closest('.field-row').remove();
+                }
+            }
+        });
+
+        // Convert
+        document.getElementById('convertBtn').addEventListener('click', async () => {
+            const text = document.getElementById('inputText').value.trim();
+            if (!text) {
+                showStatus('Please enter some text to convert', 'error');
+                return;
+            }
+
+            const isQuickMode = document.querySelector('.tab.active').dataset.tab === 'quick';
+            
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('outputArea').style.opacity = '0.3';
+            document.getElementById('status').className = 'status';
+
+            try {
+                let response;
+                
+                if (isQuickMode) {
+                    const fields = [];
+                    document.querySelectorAll('.field-row').forEach(row => {
+                        const name = row.querySelector('.field-name').value.trim();
+                        const type = row.querySelector('.field-type').value;
+                        const desc = row.querySelector('.field-desc').value.trim();
+                        
+                        if (name) {
+                            fields.push({
+                                name,
+                                type,
+                                description: desc || undefined,
+                                required: true
+                            });
+                        }
+                    });
+
+                    if (fields.length === 0) {
+                        throw new Error('Please add at least one field');
+                    }
+
+                    response = await fetch('/api/v1/quick-convert', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text, fields })
+                    });
+                } else {
+                    const schemaText = document.getElementById('schemaInput').value.trim();
+                    if (!schemaText) {
+                        throw new Error('Please provide a JSON Schema');
+                    }
+                    
+                    const schema = JSON.parse(schemaText);
+                    
+                    response = await fetch('/api/v1/convert', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text, schema_definition: schema })
+                    });
+                }
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Conversion failed');
+                }
+
+                document.getElementById('output').textContent = JSON.stringify(data.data, null, 2);
+                showStatus('Conversion successful!', 'success');
+                
+            } catch (error) {
+                showStatus(error.message, 'error');
+                document.getElementById('output').textContent = '// Error occurred';
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('outputArea').style.opacity = '1';
+            }
+        });
+
+        // Copy output
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const output = document.getElementById('output').textContent;
+            navigator.clipboard.writeText(output);
+            document.getElementById('copyBtn').textContent = '✓ Copied!';
+            setTimeout(() => {
+                document.getElementById('copyBtn').textContent = '📋 Copy';
+            }, 2000);
+        });
+
+        // Clear
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            document.getElementById('inputText').value = '';
+            document.getElementById('schemaInput').value = '';
+            document.getElementById('output').textContent = '// Your JSON output will appear here';
+            document.getElementById('status').className = 'status';
+        });
+
+        // Examples
+        const examples = {
+            contact: {
+                text: "Hi, I'm Sarah Johnson, a 32-year-old marketing manager from Boston. My email is sarah.j@company.com and my phone number is (617) 555-0123. I've been in marketing for 8 years.",
+                fields: [
+                    { name: 'name', type: 'string', desc: 'Full name' },
+                    { name: 'age', type: 'integer', desc: 'Age in years' },
+                    { name: 'job_title', type: 'string', desc: 'Job title' },
+                    { name: 'city', type: 'string', desc: 'City' },
+                    { name: 'email', type: 'string', desc: 'Email address' },
+                    { name: 'phone', type: 'string', desc: 'Phone number' }
+                ]
+            },
+            order: {
+                text: "I'd like to order 5 units of the Wireless Mouse Pro (SKU: WM-2024-BLK) in black. Ship to 123 Main Street, Apt 4B, New York, NY 10001. Express shipping please. My total should be $149.95.",
+                fields: [
+                    { name: 'product_name', type: 'string', desc: 'Product name' },
+                    { name: 'sku', type: 'string', desc: 'Product SKU' },
+                    { name: 'quantity', type: 'integer', desc: 'Quantity' },
+                    { name: 'color', type: 'string', desc: 'Color' },
+                    { name: 'shipping_address', type: 'string', desc: 'Full address' },
+                    { name: 'shipping_type', type: 'string', desc: 'Shipping method' },
+                    { name: 'total', type: 'number', desc: 'Total amount' }
+                ]
+            },
+            job: {
+                text: "My name is Ahmed Benali, applying for the Senior Developer position. I have 6 years of experience with Python, JavaScript, and React. Currently at TechCorp earning $95,000. Available to start in 2 weeks. Contact: ahmed@email.com",
+                fields: [
+                    { name: 'applicant_name', type: 'string', desc: 'Name' },
+                    { name: 'position', type: 'string', desc: 'Position applied for' },
+                    { name: 'experience_years', type: 'integer', desc: 'Years of experience' },
+                    { name: 'skills', type: 'array', desc: 'Technical skills' },
+                    { name: 'current_company', type: 'string', desc: 'Current employer' },
+                    { name: 'current_salary', type: 'number', desc: 'Current salary' },
+                    { name: 'availability', type: 'string', desc: 'Start availability' },
+                    { name: 'email', type: 'string', desc: 'Contact email' }
+                ]
+            }
+        };
+
+        document.querySelectorAll('.example-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const example = examples[btn.dataset.example];
+                document.getElementById('inputText').value = example.text;
+                
+                // Clear existing fields
+                document.getElementById('fieldsList').innerHTML = '';
+                
+                // Add example fields
+                example.fields.forEach(field => {
+                    const fieldRow = document.createElement('div');
+                    fieldRow.className = 'field-row';
+                    fieldRow.innerHTML = `
+                        <input type="text" placeholder="Field name" class="field-name" value="${field.name}">
+                        <select class="field-type">
+                            <option value="string" ${field.type === 'string' ? 'selected' : ''}>String</option>
+                            <option value="integer" ${field.type === 'integer' ? 'selected' : ''}>Integer</option>
+                            <option value="number" ${field.type === 'number' ? 'selected' : ''}>Number</option>
+                            <option value="boolean" ${field.type === 'boolean' ? 'selected' : ''}>Boolean</option>
+                            <option value="array" ${field.type === 'array' ? 'selected' : ''}>Array</option>
+                        </select>
+                        <input type="text" placeholder="Description (optional)" class="field-desc" value="${field.desc || ''}">
+                        <button class="btn btn-danger remove-field">✕</button>
+                    `;
+                    document.getElementById('fieldsList').appendChild(fieldRow);
+                });
+
+                // Switch to quick mode
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelector('[data-tab="quick"]').classList.add('active');
+                document.getElementById('quickMode').classList.remove('hidden');
+                document.getElementById('advancedMode').classList.add('hidden');
+            });
+        });
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+    </script>
+</body>
+</html>
